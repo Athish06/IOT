@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark — Dashboard</title>
+    <meta name="description" content="SmartPark User Dashboard — View parking slot availability, book slots, and get ML predictions.">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- ════ Topbar ════ -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>Smart<span>Park</span></h1>
+        </div>
+        <div class="topbar-right">
+            <!-- Notification Bell -->
+            <div class="notif-bell" id="notifBell" onclick="toggleNotifications()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                <span class="notif-count hidden" id="notifCount">0</span>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-dropdown-header">
+                        <span>Notifications</span>
+                        <button class="btn btn-ghost btn-sm" onclick="clearNotifications(event)">Clear all</button>
+                    </div>
+                    <div id="notifList">
+                        <div class="notif-empty">No notifications yet</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="user-info">
+                <span class="user-name">{{ user.username }}</span>
+                <div class="user-avatar">{{ user.username[0]|upper }}</div>
+            </div>
+            <a href="/logout" class="btn btn-ghost btn-sm">Logout</a>
+        </div>
+    </div>
+
+    <!-- ════ Toast Container ════ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ════ Main Content ════ -->
+    <div class="main-content">
+        <div class="container">
+
+            <!-- Page Header -->
+            <div class="page-header">
+                <h2>Parking Overview</h2>
+                <p>Real-time slot availability · Click a slot for details</p>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="card stat-card">
+                    <div class="stat-label">Total Slots</div>
+                    <div class="stat-value" id="statTotal">—</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">Available</div>
+                    <div class="stat-value green" id="statFree">—</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">Occupied</div>
+                    <div class="stat-value red" id="statOccupied">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label" id="statAmbiguousLabel">BLOCKED / CHECK</div>
+                    <div class="stat-value text-yellow" id="statAmbiguous">0</div>
+                </div>
+            </div>
+
+            <!-- Slot Grid -->
+            <div class="slots-section">
+                <div class="section-title">Parking Slots</div>
+                <div class="slot-grid" id="slotGrid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- ML Prediction (for selected slot) -->
+            <div class="prediction-panel" id="predictionPanel" style="display:none;">
+                <div class="section-title">ML Prediction</div>
+                <div class="card prediction-card" id="predictionCard">
+                    <div class="prediction-icon high" id="predIcon">!</div>
+                    <div class="prediction-text">
+                        <h4 id="predTitle">Select a slot</h4>
+                        <p id="predDetail">Click on an occupied slot to see predictions</p>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="predConfBar" style="width:0%"></div>
+                        </div>
+                        <span style="font-size:0.75rem;color:var(--text-muted)" id="predConfText"></span>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+        </div>
+    </div>
+
+    <!-- ════ Booking Modal ════ -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal">
+            <h3>Book Parking Slot</h3>
+            <p id="modalSlotName">Slot 1 — Currently free</p>
+
+            <div style="margin-bottom:8px;font-weight:500;font-size:0.9rem;">Select Duration</div>
+            <div class="duration-options">
+                <div class="duration-option selected" data-duration="15" onclick="selectDuration(this)">
+                    <div style="font-size:1.5rem;font-weight:700;">15</div>
+                    <div style="font-size:0.8rem;color:var(--text-secondary);">minutes</div>
+                </div>
+                <div class="duration-option" data-duration="30" onclick="selectDuration(this)">
+                    <div style="font-size:1.5rem;font-weight:700;">30</div>
+                    <div style="font-size:0.8rem;color:var(--text-secondary);">minutes</div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeBookingModal()">Cancel</button>
+                <button class="btn btn-primary" id="confirmBookBtn" onclick="confirmBooking()">
+                    Confirm Booking
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════ Firebase JS SDK ════ -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script>const CURRENT_USER = "{{ user.username }}";</script>
+    <script src="/static/user.js"></script>
+</body>
+</html>

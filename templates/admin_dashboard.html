@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark — Admin Dashboard</title>
+    <meta name="description" content="SmartPark Admin Dashboard — Monitor, simulate, and manage all parking slots.">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- ════ Topbar ════ -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1>Smart<span>Park</span></h1>
+            <span class="badge badge-admin">Admin</span>
+        </div>
+        <div class="topbar-right">
+            <!-- Notification Bell -->
+            <div class="notif-bell" id="notifBell" onclick="toggleNotifications()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                <span class="notif-count hidden" id="notifCount">0</span>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-dropdown-header">
+                        <span>Notifications</span>
+                        <button class="btn btn-ghost btn-sm" onclick="clearNotifications(event)">Clear all</button>
+                    </div>
+                    <div id="notifList">
+                        <div class="notif-empty">No notifications yet</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="user-info">
+                <span class="user-name">{{ user.username }}</span>
+                <div class="user-avatar" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">{{ user.username[0]|upper }}</div>
+            </div>
+            <a href="/logout" class="btn btn-ghost btn-sm">Logout</a>
+        </div>
+    </div>
+
+    <!-- ════ Toast Container ════ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ════ Main Content ════ -->
+    <div class="main-content">
+        <div class="container">
+
+            <!-- Page Header -->
+            <div class="page-header">
+                <h2>Admin Dashboard</h2>
+                <p>Monitor and manage all parking slots · Simulate sensors · View system status</p>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="card stat-card">
+                    <div class="stat-label">Total Slots</div>
+                    <div class="stat-value" id="statTotal">—</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">Available</div>
+                    <div class="stat-value green" id="statFree">—</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">Occupied</div>
+                    <div class="stat-value red" id="statOccupied">—</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-label">BLOCKED / CHECK</div>
+                    <div class="stat-value text-yellow" id="statAmbiguous">0</div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <div class="section-title">Control Panel</div>
+            <div class="control-grid">
+                <!-- Pair Device -->
+                <!-- Assign Region -->
+                <div class="card control-card">
+                    <h3>Assign Parking Region</h3>
+                    <p style="font-size:0.85rem; color: #666; margin-bottom: 12px;">Map a physical layout region to a hardware sensor to optimize ML predictions.</p>
+                    <div class="input-group">
+                        <label for="regionSlot">Select Slot</label>
+                        <select id="regionSlot" class="form-control" style="width:100%; padding:0.5rem; border:1px solid var(--border-color); border-radius:4px; margin-bottom: 8px;"></select>
+                    </div>
+                    <div class="input-group">
+                        <label for="regionArea">Select Region Area</label>
+                        <select id="regionArea" class="form-control" style="width:100%; padding:0.5rem; border:1px solid var(--border-color); border-radius:4px; margin-bottom: 8px;">
+                            <option value="Entrance">Entrance</option>
+                            <option value="Middle">Middle (Standard)</option>
+                            <option value="Corner">Corner (Long Term)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="assignRegion()" style="width:100%;">
+                        Assign Region
+                    </button>
+                </div>
+
+                <!-- Clear Booking -->
+                <div class="card control-card">
+                    <h3>Clear Booking</h3>
+                    <div class="input-group">
+                        <label for="clearSlot">Select Slot</label>
+                        <select id="clearSlot"></select>
+                    </div>
+                    <button class="btn btn-danger" style="margin-top:12px;width:100%"
+                            onclick="clearBooking()">
+                        Clear Booking
+                    </button>
+
+                    <h3 style="margin-top:24px;">Add New Slot</h3>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="newSlotId">Slot ID</label>
+                            <input type="text" id="newSlotId" placeholder="e.g. slot7">
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="addNewSlot()" style="margin-bottom:1px;">
+                            Add
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Slots Table -->
+            <div class="section-title" style="margin-top:24px;">All Slots Status</div>
+            <div class="card" style="padding:0;overflow-x:auto;">
+                <table class="slots-table" id="slotsTable">
+                    <thead>
+                        <tr>
+                            <th>Slot</th>
+                            <th>Region</th>
+                            <th>Status</th>
+                            <th>Distance</th>
+                            <th>Booked By</th>
+                            <th>Booking Expires</th>
+                            <th>ML Prediction</th>
+                            <th>Confidence</th>
+                            <th>Last Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody id="slotsTableBody">
+                        <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+
+
+            <!-- System Status -->
+            <div class="section-title" style="margin-top:28px;">System Status</div>
+            <div class="card">
+                <div class="system-status" id="systemStatus">
+                    <div class="system-item">
+                        <div class="status-dot inactive" id="dotFirebase"></div>
+                        <span>Firebase: <strong id="statusFirebase">checking...</strong></span>
+                    </div>
+                    <div class="system-item">
+                        <div class="status-dot inactive" id="dotModel"></div>
+                        <span>ML Model: <strong id="statusModel">checking...</strong></span>
+                    </div>
+                    <div class="system-item">
+                        <div class="status-dot inactive" id="dotThread"></div>
+                        <span>Prediction Thread: <strong id="statusThread">checking...</strong></span>
+                    </div>
+                    <div class="system-item">
+                        <span>Last Prediction: <strong id="statusLastRun">—</strong></span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ════ Firebase JS SDK ════ -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="/static/admin.js"></script>
+</body>
+</html>

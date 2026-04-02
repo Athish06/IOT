@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "generated_at_utc": "2026-04-02T17:28:28.993780+00:00",
+    "model_path": "N:\\IOT\\parking-dashboard\\parking_model.pt",
+    "dataset_path": "N:\\IOT\\parking-dashboard\\ml_train\\training_data.csv",
+    "thresholds_path": "N:\\IOT\\parking-dashboard\\evaluation\\thresholds.json",
+    "test_size": 0.2,
+    "random_state": 42,
+    "include_all_samples": false,
+    "total_rows": 51840,
+    "occupied_rows_used": 10176,
+    "train_rows": 8140,
+    "test_rows": 2036,
+    "model_training_mae": 65.9367446899414,
+    "model_training_r2": 0.8239739537239075
+  },
+  "standard_metrics": {
+    "mae_minutes": 65.9367446899414,
+    "rmse_minutes": 106.89948093156252,
+    "r2": 0.8239738941192627,
+    "explained_variance": 0.8348571062088013,
+    "median_ae_minutes": 36.4686279296875,
+    "mape_percent": 220.3077850341797,
+    "p90_abs_error_minutes": 167.8590545654297,
+    "p95_abs_error_minutes": 220.39576721191406,
+    "max_abs_error_minutes": 1121.6258544921875
+  },
+  "parking_metrics": {
+    "within_5min_accuracy": 0.08300589390962672,
+    "within_10min_accuracy": 0.17092337917485265,
+    "within_15min_accuracy": 0.2504911591355599,
+    "early_prediction_rate": 0.5741650294695482,
+    "mean_early_error_minutes": 80.56686401367188,
+    "late_prediction_rate": 0.4258349705304519,
+    "mean_late_error_minutes": 46.2105712890625,
+    "critical_early_rate_10min": 0.49656188605108054,
+    "severe_late_rate_20min": 0.2450884086444008,
+    "long_stay_precision": 0.8312020460358056,
+    "long_stay_recall": 0.7683215130023641,
+    "long_stay_f1": 0.7985257985257985,
+    "long_stay_support": 846
+  },
+  "region_breakdown": {
+    "Corner": {
+      "samples": 841,
+      "mae_minutes": 82.93302154541016,
+      "rmse_minutes": 130.83730504189163,
+      "r2": 0.8501981496810913,
+      "within_10min_accuracy": 0.1426872770511296,
+      "within_15min_accuracy": 0.20927467300832342,
+      "critical_early_rate_10min": 0.5326991676575505
+    },
+    "Entrance": {
+      "samples": 452,
+      "mae_minutes": 34.6056022644043,
+      "rmse_minutes": 53.34311840575127,
+      "r2": -0.04908406734466553,
+      "within_10min_accuracy": 0.27876106194690264,
+      "within_15min_accuracy": 0.37831858407079644,
+      "critical_early_rate_10min": 0.39823008849557523
+    },
+    "Middle": {
+      "samples": 743,
+      "mae_minutes": 65.75885009765625,
+      "rmse_minutes": 101.02870782449659,
+      "r2": 0.4799979329109192,
+      "within_10min_accuracy": 0.13728129205921938,
+      "within_15min_accuracy": 0.2193808882907133,
+      "critical_early_rate_10min": 0.5154777927321669
+    }
+  },
+  "gates": {
+    "overall_pass": false,
+    "rules": [
+      {
+        "name": "MAE ceiling",
+        "metric": "mae_minutes",
+        "value": 65.9367446899414,
+        "operator": "<=",
+        "threshold": 12.0,
+        "description": "Average absolute prediction error must remain below operational target.",
+        "pass": false
+      },
+      {
+        "name": "RMSE ceiling",
+        "metric": "rmse_minutes",
+        "value": 106.89948093156252,
+        "operator": "<=",
+        "threshold": 18.0,
+        "description": "Large-error sensitivity must remain bounded.",
+        "pass": false
+      },
+      {
+        "name": "R2 floor",
+        "metric": "r2",
+        "value": 0.8239738941192627,
+        "operator": ">=",
+        "threshold": 0.85,
+        "description": "Model should explain a minimum share of variance.",
+        "pass": false
+      },
+      {
+        "name": "P90 absolute error",
+        "metric": "p90_abs_error_minutes",
+        "value": 167.8590545654297,
+        "operator": "<=",
+        "threshold": 28.0,
+        "description": "90th percentile error must stay under user-tolerance threshold.",
+        "pass": false
+      },
+      {
+        "name": "Within 15 min accuracy",
+        "metric": "within_15min_accuracy",
+        "value": 0.2504911591355599,
+        "operator": ">=",
+        "threshold": 0.82,
+        "description": "Minimum share of predictions should be close enough for practical planning.",
+        "pass": false
+      },
+      {
+        "name": "Critical early prediction rate",
+        "metric": "critical_early_rate_10min",
+        "value": 0.49656188605108054,
+        "operator": "<=",
+        "threshold": 0.15,
+        "description": "Too-early predictions (>10 min optimistic) must stay controlled.",
+        "pass": false
+      },
+      {
+        "name": "Severe late prediction rate",
+        "metric": "severe_late_rate_20min",
+        "value": 0.2450884086444008,
+        "operator": "<=",
+        "threshold": 0.12,
+        "description": "Too-late predictions (>20 min pessimistic) must stay controlled.",
+        "pass": false
+      },
+      {
+        "name": "Long-stay recall",
+        "metric": "long_stay_recall",
+        "value": 0.7683215130023641,
+        "operator": ">=",
+        "threshold": 0.8,
+        "description": "Model should reliably identify long occupancy windows.",
+        "pass": false
+      }
+    ]
+  }
+}

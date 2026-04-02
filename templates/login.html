@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark — Login</title>
+    <meta name="description" content="SmartPark IoT Parking Dashboard — Login to manage and monitor parking slots in real-time.">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="login-page">
+        <div class="card login-card">
+            <div class="login-logo">
+                <h1>Smart<span>Park</span></h1>
+                <p>IoT Parking Management System</p>
+            </div>
+
+            {% if error %}
+            <div class="login-error">{{ error }}</div>
+            {% endif %}
+
+            <form class="login-form" method="POST" action="/login">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username"
+                           placeholder="Enter your username" required autofocus>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password"
+                           placeholder="Enter your password" required>
+                </div>
+
+                <div class="login-actions" style="margin-top:24px;">
+                    <button type="submit" name="role" value="user" class="btn btn-primary btn-lg" style="width:100%;">
+                        Log In
+                    </button>
+                </div>
+            </form>
+
+            <div class="login-help" style="margin-top:16px;">
+                Don't have an account? <a href="/register" style="color:var(--primary-color);">Register Here</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark — Register</title>
+    <meta name="description" content="Register for SmartPark IoT Dashboard.">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="login-page">
+        <div class="card login-card">
+            <div class="login-logo">
+                <h1>Smart<span>Park</span></h1>
+                <p>Create New Account</p>
+            </div>
+
+            {% if error %}
+            <div class="login-error">{{ error }}</div>
+            {% endif %}
+
+            <form class="login-form" method="POST" action="/register">
+                <div class="input-group">
+                    <label for="username">Choose a Username</label>
+                    <input type="text" id="username" name="username"
+                           placeholder="Enter your username" required autofocus>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Create Password</label>
+                    <input type="password" id="password" name="password"
+                           placeholder="Enter your password" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="role">Account Type</label>
+                    <select id="role" name="role" class="form-control" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem;">
+                        <option value="user">Regular User</option>
+                        <option value="admin">System Administrator</option>
+                    </select>
+                </div>
+
+                <div class="login-actions" style="margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                        Register Account
+                    </button>
+                </div>
+            </form>
+
+            <div class="login-help" style="margin-top: 16px;">
+                Already have an account? <a href="/login" style="color: var(--primary-color);">Log In Here</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

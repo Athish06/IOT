@@ -1,0 +1,14 @@
+{
+  "standard": {
+    "max_mae_minutes": 12.0,
+    "max_rmse_minutes": 18.0,
+    "min_r2": 0.85,
+    "max_p90_abs_error_minutes": 28.0
+  },
+  "parking": {
+    "min_within_15min_accuracy": 0.82,
+    "max_critical_early_rate_10min": 0.15,
+    "max_severe_late_rate_20min": 0.12,
+    "min_long_stay_recall": 0.80
+  }
+}
